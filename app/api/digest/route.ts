@@ -1,0 +1,52 @@
+import { NextResponse } from "next/server";
+import { fetchRedditPosts } from "@/lib/fetchers/reddit";
+import { fetchHackerNewsPosts } from "@/lib/fetchers/hackernews";
+import { fetchProductHuntPosts } from "@/lib/fetchers/producthunt";
+import { applyAllFilters } from "@/lib/filters/keyword";
+import { DEFAULT_SETTINGS } from "@/config/defaults";
+
+// POST /api/digest — manually trigger a digest fetch
+// In production this would read settings from Supabase per user
+export async function POST() {
+  try {
+    const settings = DEFAULT_SETTINGS; // TODO: load from Supabase for the current user
+
+    const [redditPosts, hnPosts, phPosts] = await Promise.allSettled([
+      settings.sources.reddit
+        ? fetchRedditPosts(settings.subreddits)
+        : Promise.resolve([]),
+      settings.sources.hackernews
+        ? fetchHackerNewsPosts()
+        : Promise.resolve([]),
+      settings.sources.producthunt
+        ? fetchProductHuntPosts()
+        : Promise.resolve([]),
+    ]);
+
+    const allPosts = [
+      ...(redditPosts.status === "fulfilled" ? redditPosts.value : []),
+      ...(hnPosts.status === "fulfilled" ? hnPosts.value : []),
+      ...(phPosts.status === "fulfilled" ? phPosts.value : []),
+    ];
+
+    // Apply keyword + engagement filter
+    const filtered = applyAllFilters(
+      allPosts.map((p) => ({
+        title: p.title,
+        body: p.summary,
+        url: p.url,
+        source: p.source,
+        sourceName: p.sourceName,
+      })),
+      settings.keywords
+    );
+
+    // Return up to postCount results
+    const digest = filtered.slice(0, settings.postCount);
+
+    return NextResponse.json({ data: digest });
+  } catch (error) {
+    console.error("Digest fetch error:", error);
+    return NextResponse.json({ error: "Failed to fetch digest" }, { status: 500 });
+  }
+}
