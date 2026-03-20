@@ -4,9 +4,10 @@ const REDDIT_TOKEN_URL = "https://www.reddit.com/api/v1/access_token";
 const REDDIT_API_BASE = "https://oauth.reddit.com";
 
 async function getAccessToken(): Promise<string> {
-  const credentials = Buffer.from(
+  if (!process.env.REDDIT_CLIENT_ID || process.env.REDDIT_CLIENT_ID.includes("mock")) return "";
+  const credentials = btoa(
     `${process.env.REDDIT_CLIENT_ID}:${process.env.REDDIT_CLIENT_SECRET}`
-  ).toString("base64");
+  );
 
   const res = await fetch(REDDIT_TOKEN_URL, {
     method: "POST",

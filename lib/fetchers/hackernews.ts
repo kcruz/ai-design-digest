@@ -17,8 +17,8 @@ export async function fetchHackerNewsPosts(limit = 25): Promise<Post[]> {
   const idsRes = await fetch(`${HN_API}/topstories.json`);
   const ids: number[] = await idsRes.json();
 
-  // Fetch top N items in parallel
-  const topIds = ids.slice(0, Math.min(limit * 3, 100)); // fetch extra to allow filtering
+  // Fetch top N items in parallel (strictly max 40 to avoid Cloudflare 50 subrequest limit constraint!)
+  const topIds = ids.slice(0, Math.min(limit, 30));
   const items = await Promise.all(
     topIds.map((id) =>
       fetch(`${HN_API}/item/${id}.json`).then((r) => r.json() as Promise<HNItem>)
