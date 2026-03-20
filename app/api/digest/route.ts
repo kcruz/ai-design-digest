@@ -32,17 +32,17 @@ export async function POST() {
     // Apply keyword + engagement filter
     const filtered = applyAllFilters(
       allPosts.map((p) => ({
-        title: p.title,
+        ...p,
         body: p.summary,
-        url: p.url,
-        source: p.source,
-        sourceName: p.sourceName,
       })),
       settings.keywords
     );
 
     // Return up to postCount results
-    const digest = filtered.slice(0, settings.postCount);
+    const digest = filtered.slice(0, settings.postCount).map((p: any) => {
+      const { body, ...rest } = p;
+      return rest;
+    });
 
     return NextResponse.json({ data: digest });
   } catch (error) {

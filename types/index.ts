@@ -9,6 +9,8 @@ export interface Post {
   summary: string;
   url: string;
   fetchedAt: string;        // ISO date string
+  score?: number;
+  commentCount?: number;
 }
 
 // ─── Settings ────────────────────────────────────────────────

@@ -38,5 +38,7 @@ export async function fetchHackerNewsPosts(limit = 25): Promise<Post[]> {
         : "No preview available. Click to read on Hacker News.",
       url: item.url ?? `https://news.ycombinator.com/item?id=${item.id}`,
       fetchedAt: new Date().toISOString(),
+      score: item.score,
+      commentCount: item.descendants,
     }));
 }

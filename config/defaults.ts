@@ -33,6 +33,8 @@ export const DEFAULT_SETTINGS: DigestSettings = {
     "UX patterns",
     "AI tools",
     "design system",
+    "vibe design",
+    "AI design tools"
   ],
 };
 

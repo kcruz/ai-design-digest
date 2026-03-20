@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Sidebar from "@/components/feed/Sidebar";
 import Topbar from "@/components/feed/Topbar";
 import DigestFeed from "@/components/feed/DigestFeed";
@@ -81,7 +81,7 @@ export default function Home() {
   const [activePanel, setActivePanel] = useState<Panel>("feed");
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [settings, setSettings] = useState<DigestSettings>(DEFAULT_SETTINGS);
-  const [posts] = useState<Post[]>(SAMPLE_POSTS);
+  const [posts, setPosts] = useState<Post[]>(SAMPLE_POSTS);
   const [fetching, setFetching] = useState(false);
 
   // ─── Feed filter state ───────────────────────────────────────
@@ -94,11 +94,24 @@ export default function Home() {
     .filter((p) => activeSources.has(p.source))
     .slice(0, visibleCount);
 
+  useEffect(() => {
+    handleFetch();
+  }, []);
+
   // ─── Handlers ────────────────────────────────────────────────
-  function handleFetch() {
+  async function handleFetch() {
     setFetching(true);
-    // TODO: call /api/digest to trigger a real fetch
-    setTimeout(() => setFetching(false), 1800);
+    try {
+      const res = await fetch("/api/digest", { method: "POST" });
+      const json = await res.json();
+      if (json.data && Array.isArray(json.data)) {
+        setPosts(json.data);
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setFetching(false);
+    }
   }
 
   function handleSaveSettings(updated: DigestSettings) {

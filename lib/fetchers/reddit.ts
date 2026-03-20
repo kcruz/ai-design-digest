@@ -60,6 +60,8 @@ export async function fetchRedditPosts(
           : "No preview available.",
         url: `https://reddit.com${p.permalink}`,
         fetchedAt: new Date().toISOString(),
+        score: p.score,
+        commentCount: p.num_comments,
       });
     }
   }
