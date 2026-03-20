@@ -11,6 +11,9 @@ import { DEFAULT_SETTINGS } from "@/config/defaults";
 // In production this would read settings from Supabase per user
 export async function POST() {
   try {
+    if (!process.env.PRODUCT_HUNT_ACCESS_TOKEN) {
+       return NextResponse.json({ error: "No PH token in process.env", keys: Object.keys(process.env).join(",") }, { status: 500 });
+    }
     const settings = DEFAULT_SETTINGS; // TODO: load from Supabase for the current user
 
     const [redditPosts, hnPosts, phPosts] = await Promise.allSettled([
