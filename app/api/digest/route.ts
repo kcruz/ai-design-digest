@@ -1,3 +1,5 @@
+export const runtime = "edge";
+
 import { NextResponse } from "next/server";
 import { fetchRedditPosts } from "@/lib/fetchers/reddit";
 import { fetchHackerNewsPosts } from "@/lib/fetchers/hackernews";
