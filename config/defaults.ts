@@ -34,7 +34,9 @@ export const DEFAULT_SETTINGS: DigestSettings = {
     "AI tools",
     "design system",
     "vibe design",
-    "AI design tools"
+    "AI design tools",
+    "ai",
+    "design"
   ],
 };
 
