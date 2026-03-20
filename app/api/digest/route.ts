@@ -49,7 +49,18 @@ export async function POST() {
       return rest;
     });
 
-    return NextResponse.json({ data: digest });
+    return NextResponse.json({ 
+      data: digest,
+      debug: {
+        redditStatus: redditPosts.status,
+        redditLen: redditPosts.status === "fulfilled" ? redditPosts.value.length : 0,
+        hnStatus: hnPosts.status,
+        hnLen: hnPosts.status === "fulfilled" ? hnPosts.value.length : 0,
+        phStatus: phPosts.status,
+        phLen: phPosts.status === "fulfilled" ? phPosts.value.length : 0,
+        tokenStart: process.env.PRODUCT_HUNT_ACCESS_TOKEN?.substring(0, 4)
+      }
+    });
   } catch (error) {
     console.error("Digest fetch error:", error);
     return NextResponse.json({ error: "Failed to fetch digest" }, { status: 500 });
